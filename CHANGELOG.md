@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.0](https://github.com/larsakerlund/llmock/compare/v0.1.4...v0.2.0) (2026-12-17)
+
+
+### Features
+
+* accept gemini requests on the v1 path used by google-genai 3 ([486bf1a](https://github.com/larsakerlund/llmock/commit/486bf1afdf46c65cb72e06178c93749fe4e9ce28))
+
+
+### Dependencies
+
+* bump serde, serde_json, serde-saphyr, rustls, url and clap ([469d176](https://github.com/larsakerlund/llmock/commit/469d176046b02239fcfca512c32ea4621e9c67aa))
+
 ## [0.1.4](https://github.com/larsakerlund/llmock/compare/v0.1.3...v0.1.4) (2026-11-09)
 
 
