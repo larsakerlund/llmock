@@ -87,8 +87,8 @@ src/main.rs                  server wiring + routing
 
 Every provider is served only under its own `/{provider}` prefix: OpenAI at
 `/openai/v1/…`, Anthropic at `/anthropic/v1/messages`, and Gemini at
-`/gemini/v1beta/…`. `/healthz` stays at root because it is a liveness probe, not
-a provider API.
+`/gemini/v1/…` and `/gemini/v1beta/…`. `/healthz` stays at root because it is a
+liveness probe, not a provider API.
 
 The providers llmock emulates share the `/v1/` namespace: OpenAI and Anthropic
 both define `/v1/models`, for example. Mounting them all at root worked only

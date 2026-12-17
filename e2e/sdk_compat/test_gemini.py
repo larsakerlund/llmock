@@ -65,6 +65,20 @@ try:
 except APIError as e:
     check("429 raises APIError with code 429", e.code == 429)
 
+# 6. API versions: google-genai 3 defaults to the stable v1 path, earlier
+# releases to v1beta. Pin each explicitly so both stay covered.
+for version in ("v1", "v1beta"):
+    pinned = genai.Client(
+        api_key="llmock-dummy",
+        http_options=types.HttpOptions(base_url=BASE_URL, api_version=version),
+    )
+    r = pinned.models.generate_content(model=MODEL, contents="hello there")
+    check(f"{version} text", r.text == "This is a default mock response from llmock.")
+    streamed = "".join(
+        chunk.text or "" for chunk in pinned.models.generate_content_stream(model=MODEL, contents="hello there")
+    )
+    check(f"{version} stream text", streamed == "This is a default mock response from llmock.")
+
 print()
 if ok:
     print("All Gemini SDK-compat checks passed.")

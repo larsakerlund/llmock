@@ -205,6 +205,27 @@ async fn gemini_stream_text() {
     assert_eq!(out, expected);
 }
 
+/// google-genai 3 calls the stable `/v1` API version and earlier releases
+/// call `/v1beta`; both must produce the same bytes.
+#[tokio::test]
+async fn gemini_v1_matches_v1beta() {
+    let body = r#"{"contents":[{"role":"user","parts":[{"text":"hi"}]}]}"#;
+    for action in ["generateContent", "streamGenerateContent?alt=sse"] {
+        let beta = post(
+            &format!("/gemini/v1beta/models/gemini-2.0-flash:{action}"),
+            body,
+        )
+        .await;
+        let stable = post(
+            &format!("/gemini/v1/models/gemini-2.0-flash:{action}"),
+            body,
+        )
+        .await;
+        assert_eq!(beta.0, StatusCode::OK, "{action}");
+        assert_eq!(stable, beta, "{action}");
+    }
+}
+
 #[tokio::test]
 async fn responses_non_stream_text() {
     let (status, out) = post("/openai/v1/responses", r#"{"model":"gpt-4o","input":"hi"}"#).await;
@@ -293,12 +314,14 @@ async fn provider_prefixes_route_to_the_right_adapter() {
     .await;
     assert_eq!(status, StatusCode::NOT_FOUND);
 
-    let (status, _) = post(
-        "/v1beta/models/gemini-2.0-flash:generateContent",
-        r#"{"contents":[{"role":"user","parts":[{"text":"hi"}]}]}"#,
-    )
-    .await;
-    assert_eq!(status, StatusCode::NOT_FOUND);
+    for version in ["v1", "v1beta"] {
+        let (status, _) = post(
+            &format!("/{version}/models/gemini-2.0-flash:generateContent"),
+            r#"{"contents":[{"role":"user","parts":[{"text":"hi"}]}]}"#,
+        )
+        .await;
+        assert_eq!(status, StatusCode::NOT_FOUND, "{version}");
+    }
 }
 
 /// Regeneration helper: prints redacted output for representative cases.

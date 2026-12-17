@@ -318,8 +318,8 @@ Every provider is served under its own `/{provider}` prefix.
 | POST | `/openai/v1/chat/completions` | Streaming (`stream: true`, incl. `stream_options.include_usage`) and non-streaming; text, tool calls, errors, and faults. |
 | POST | `/openai/v1/responses` | OpenAI Responses API: full `response.*` streaming event lifecycle and non-streaming; text and tool calls. |
 | POST | `/anthropic/v1/messages` | Anthropic Messages API: `message_start`/`content_block_*`/`message_delta`/`message_stop` streaming and non-streaming; text and tool use. `x-api-key`/`anthropic-version` accepted and ignored. |
-| POST | `/gemini/v1beta/models/{model}:generateContent` | Google Gemini: non-streaming `generateContent`. |
-| POST | `/gemini/v1beta/models/{model}:streamGenerateContent` | Google Gemini: streaming (`?alt=sse`); text and function calls. |
+| POST | `/gemini/{version}/models/{model}:generateContent` | Google Gemini: non-streaming `generateContent`. `{version}` is `v1` (the google-genai 3 default) or `v1beta`. |
+| POST | `/gemini/{version}/models/{model}:streamGenerateContent` | Google Gemini: streaming (`?alt=sse`); text and function calls. |
 | GET  | `/openai/v1/models` | Lists a default model catalogue. |
 | GET  | `/openai/v1/models/{id}` | Returns a model object for any id (lenient). |
 | GET  | `/healthz` | Liveness probe. |

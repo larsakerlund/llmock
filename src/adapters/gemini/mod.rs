@@ -4,6 +4,10 @@
 //! `/v1beta/models/{model}:generateContent` (and `:streamGenerateContent` for
 //! streaming), so the model and the streaming flag come from the path, not the
 //! body. A third vendor, reusing the neutral core and fixture engine unchanged.
+//!
+//! Google serves the same methods under the stable `/v1` and the `/v1beta`
+//! API versions, and google-genai picks one per client (`v1` by default since
+//! 3.0, `v1beta` before), so both versions route to the same handler.
 
 pub(crate) mod error;
 pub(crate) mod request;
@@ -24,7 +28,9 @@ use response::generate_response;
 
 pub(crate) fn router() -> Router<AppState> {
     // `{model_action}` captures e.g. `gemini-2.0-flash:generateContent`.
-    Router::new().route("/v1beta/models/{model_action}", post(generate))
+    Router::new()
+        .route("/v1/models/{model_action}", post(generate))
+        .route("/v1beta/models/{model_action}", post(generate))
 }
 
 async fn generate(
@@ -39,7 +45,7 @@ async fn generate(
     // Split "<model>:<action>" — action selects streaming vs not.
     let (model, action) = model_action.rsplit_once(':').ok_or_else(|| {
         ApiError::invalid_request(format!(
-            "expected /v1beta/models/<model>:generateContent, got {model_action:?}"
+            "expected models/<model>:generateContent, got {model_action:?}"
         ))
     })?;
     let stream = match action {
