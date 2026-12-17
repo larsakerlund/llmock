@@ -5,9 +5,8 @@ edition = "2024"
 description = "Fast emulator of LLM provider HTTP APIs for testing apps without a real LLM."
 license = "MIT"
 repository = "https://github.com/larsakerlund/llmock"
-homepage = "https://github.com/larsakerlund/llmock"
 readme = "README.md"
-rust-version = "1.99"
+rust-version = "1.100"
 keywords = ["llm", "mock", "testing", "emulator", "openai"]
 categories = [
     "development-tools::testing",

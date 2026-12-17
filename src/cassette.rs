@@ -275,9 +275,7 @@ impl Recorder {
     pub(crate) fn new(config: RecordConfig) -> Result<Self, String> {
         let _ = rustls::crypto::ring::default_provider().install_default();
         let client = reqwest::Client::builder().build().map_err(|e| {
-            let cause = std::error::Error::source(&e)
-                .map(|s| format!(": {s}"))
-                .unwrap_or_default();
+            let cause = std::error::Error::source(&e).map_or_default(|s| format!(": {s}"));
             format!("record mode: cannot initialize the upstream HTTP client: {e}{cause}")
         })?;
         Ok(Recorder { config, client })
