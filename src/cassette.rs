@@ -264,6 +264,14 @@ impl Recorder {
     /// provider, so install rustls's ring provider as the process default
     /// first; that fails only when a provider is already installed (an earlier
     /// `Recorder`), which is fine to ignore.
+    ///
+    /// rustls deprecates the ring provider because it lacks post-quantum key
+    /// exchange. Record mode is a test-time proxy, so the lighter build wins
+    /// over aws-lc's post-quantum support (see the note in Cargo.toml).
+    #[expect(
+        deprecated,
+        reason = "ring is the deliberate TLS backend for record mode"
+    )]
     pub(crate) fn new(config: RecordConfig) -> Result<Self, String> {
         let _ = rustls::crypto::ring::default_provider().install_default();
         let client = reqwest::Client::builder().build().map_err(|e| {
